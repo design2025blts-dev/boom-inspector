@@ -1556,7 +1556,7 @@ function parseAct(code){
   const m=String(code||'').match(/BOOMINS1\.([A-Za-z0-9_-]+)/);if(!m)throw new Error('El código de activación no es válido.');
   let o;try{o=JSON.parse(b64uDec(m[1]));}catch(_){throw new Error('El código de activación está incompleto. Cópialo de nuevo.');}
   if(!o.t||!o.o||!o.r||!o.n)throw new Error('El código de activación está incompleto.');
-  return {raw:'BOOMINS1.'+m[1],n:o.n,c:o.c||'Inspector de equipos',u:o.u||'',o:o.o,r:o.r,b:o.b||'',p:o.p||'INS',t:o.t};
+  return {raw:'BOOMINS1.'+m[1],n:o.n,c:o.c||'Inspector de equipos',u:o.u||'',o:o.o,r:o.r,b:o.b||'',p:o.p||'INS',s:(o.s|0)||0,t:o.t};
 }
 
 /* ----- pantalla de acceso ----- */
@@ -1598,6 +1598,7 @@ async function onLoginClick(e){
       const a2=pendingAct;
       cfg={n:a2.n,c:a2.c,u:a2.u,o:a2.o,r:a2.r,b:a2.b,p:a2.p,sec:await seal(p1,a2.t),act:new Date().toISOString()};
       await DB.set('cfg',cfg);token=a2.t;pendingAct=null;
+      if(a2.s>1){const yr=new Date().getFullYear(),q=(await DB.get('seq'))||{};if(q.y!==yr||(q.n||0)<a2.s-1)await DB.set('seq',{y:yr,n:a2.s-1});}
     }catch(err){busy(false);return loginView('act','No se pudo activar: '+errMsg(err));}
     busy(false);toast(`App activada para ${cfg.n}`);enterHome();return;
   }
